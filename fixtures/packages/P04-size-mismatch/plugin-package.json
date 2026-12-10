@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "pluginId": "sample.report-tools",
+  "pluginVersion": "1.2.0",
+  "mode": "release",
+  "manifest": "plugin.json",
+  "extension": "extension.json",
+  "files": [
+    {
+      "path": "bin/report-tools",
+      "size": 48,
+      "sha256": "2275849c698b59f8ad54b51f47d1d78ac33ae3f0f67c3756dedccda5f079438f"
+    },
+    {
+      "path": "extension.json",
+      "size": 416,
+      "sha256": "88e5177794e0983047110ce88ea64543ef9436103aa0fec0ea950090c36696f1"
+    },
+    {
+      "path": "plugin.json",
+      "size": 721,
+      "sha256": "c0a813e941e33981debef02b0f5a341b2c2120527a1b67d389ee48d604e747b0"
+    },
+    {
+      "path": "schemas/summarize.input.schema.json",
+      "size": 114,
+      "sha256": "e879c319d60e0d53d2f17ea5287fd0b953806cd644d744afb0a61dff90e3f672"
+    },
+    {
+      "path": "schemas/summarize.output.schema.json",
+      "size": 115,
+      "sha256": "6fa1c91a0fcbb625209e7db15585edd2ecb9a72523392cdb7376ebdf006f94d6"
+    }
+  ]
+}

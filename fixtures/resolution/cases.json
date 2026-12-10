@@ -1,0 +1,2377 @@
+{
+  "description": "Shared resolution corpus for 05-app-extension-profile.md, Resolution. Each candidate is an extension descriptor plus the IDs of its manifest's commands. expected maps pluginId@pluginVersion to the state a conforming host reports; a resolved plugin lists the contributions it disabled, if any.",
+  "cases": [
+    {
+      "id": "R01-single-plugin",
+      "description": "One plugin with one command contribution resolves.",
+      "host": {
+        "hostId": "sample",
+        "hostApi": "1.4.0",
+        "profile": "1.0.0",
+        "allowPrerelease": false,
+        "points": [
+          {
+            "id": "sample.report",
+            "api": "1.2.0",
+            "kinds": [
+              "command"
+            ]
+          },
+          {
+            "id": "sample.rule-set",
+            "api": "1.0.0",
+            "kinds": [
+              "data"
+            ]
+          }
+        ]
+      },
+      "candidates": [
+        {
+          "pluginId": "a",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "a@1.0.0": {
+          "state": "resolved"
+        }
+      }
+    },
+    {
+      "id": "R02-host-mismatch",
+      "description": "A plugin written for another host is rejected.",
+      "host": {
+        "hostId": "sample",
+        "hostApi": "1.4.0",
+        "profile": "1.0.0",
+        "allowPrerelease": false,
+        "points": [
+          {
+            "id": "sample.report",
+            "api": "1.2.0",
+            "kinds": [
+              "command"
+            ]
+          },
+          {
+            "id": "sample.rule-set",
+            "api": "1.0.0",
+            "kinds": [
+              "data"
+            ]
+          }
+        ]
+      },
+      "candidates": [
+        {
+          "pluginId": "a",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "other",
+            "hostApi": ">=1.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "a@1.0.0": {
+          "state": "rejected",
+          "reason": "host-mismatch"
+        }
+      }
+    },
+    {
+      "id": "R03-host-api-unsupported",
+      "description": "The host's API version is outside the plugin's hostApi range.",
+      "host": {
+        "hostId": "sample",
+        "hostApi": "1.4.0",
+        "profile": "1.0.0",
+        "allowPrerelease": false,
+        "points": [
+          {
+            "id": "sample.report",
+            "api": "1.2.0",
+            "kinds": [
+              "command"
+            ]
+          },
+          {
+            "id": "sample.rule-set",
+            "api": "1.0.0",
+            "kinds": [
+              "data"
+            ]
+          }
+        ]
+      },
+      "candidates": [
+        {
+          "pluginId": "a",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.5.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "a@1.0.0": {
+          "state": "rejected",
+          "reason": "host-api-unsupported"
+        }
+      }
+    },
+    {
+      "id": "R04-profile-compatibility",
+      "description": "Same major and a minor no higher than the host's is supported; patch is ignored.",
+      "host": {
+        "hostId": "sample",
+        "hostApi": "1.4.0",
+        "profile": "1.0.0",
+        "allowPrerelease": false,
+        "points": [
+          {
+            "id": "sample.report",
+            "api": "1.2.0",
+            "kinds": [
+              "command"
+            ]
+          },
+          {
+            "id": "sample.rule-set",
+            "api": "1.0.0",
+            "kinds": [
+              "data"
+            ]
+          }
+        ]
+      },
+      "candidates": [
+        {
+          "pluginId": "a",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0",
+            "pluginContractProfile": "1.0.7"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "b",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0",
+            "pluginContractProfile": "1.1.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "c",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0",
+            "pluginContractProfile": "2.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "a@1.0.0": {
+          "state": "resolved"
+        },
+        "b@1.0.0": {
+          "state": "rejected",
+          "reason": "profile-unsupported"
+        },
+        "c@1.0.0": {
+          "state": "rejected",
+          "reason": "profile-unsupported"
+        }
+      }
+    },
+    {
+      "id": "R05-point-checks",
+      "description": "Unknown point, incompatible point API and a kind the point does not allow each reject the plugin.",
+      "host": {
+        "hostId": "sample",
+        "hostApi": "1.4.0",
+        "profile": "1.0.0",
+        "allowPrerelease": false,
+        "points": [
+          {
+            "id": "sample.report",
+            "api": "1.2.0",
+            "kinds": [
+              "command"
+            ]
+          },
+          {
+            "id": "sample.rule-set",
+            "api": "1.0.0",
+            "kinds": [
+              "data"
+            ]
+          }
+        ]
+      },
+      "candidates": [
+        {
+          "pluginId": "a",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.unknown",
+              "pointApi": ">=1.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "b",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.3.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "c",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0",
+              "kind": "data",
+              "data": "data/report.json"
+            }
+          ]
+        },
+        {
+          "pluginId": "d",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "rules",
+              "point": "sample.rule-set",
+              "pointApi": "1.0.0",
+              "kind": "data",
+              "data": "data/rules.json"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "a@1.0.0": {
+          "state": "rejected",
+          "reason": "point-unknown"
+        },
+        "b@1.0.0": {
+          "state": "rejected",
+          "reason": "point-api-unsupported"
+        },
+        "c@1.0.0": {
+          "state": "rejected",
+          "reason": "kind-not-allowed"
+        },
+        "d@1.0.0": {
+          "state": "resolved"
+        }
+      }
+    },
+    {
+      "id": "R06-descriptor-cross-references",
+      "description": "Rules the schema cannot express: command exists in the manifest, unique contribution and dependency IDs, no self-dependency, dependsOn names an optional dependency, ranges parse.",
+      "host": {
+        "hostId": "sample",
+        "hostApi": "1.4.0",
+        "profile": "1.0.0",
+        "allowPrerelease": false,
+        "points": [
+          {
+            "id": "sample.report",
+            "api": "1.2.0",
+            "kinds": [
+              "command"
+            ]
+          },
+          {
+            "id": "sample.rule-set",
+            "api": "1.0.0",
+            "kinds": [
+              "data"
+            ]
+          }
+        ]
+      },
+      "candidates": [
+        {
+          "pluginId": "a",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0",
+              "kind": "command",
+              "command": "missing"
+            }
+          ]
+        },
+        {
+          "pluginId": "b",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0",
+              "kind": "command",
+              "command": "run"
+            },
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "c",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [
+            {
+              "id": "c",
+              "range": ">=1.0.0"
+            }
+          ],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "d",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [
+            {
+              "id": "z",
+              "range": ">=1.0.0"
+            },
+            {
+              "id": "z",
+              "range": ">=2.0.0"
+            }
+          ],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "e",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [
+            {
+              "id": "z",
+              "range": ">=1.0.0"
+            }
+          ],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0",
+              "kind": "command",
+              "command": "run",
+              "dependsOn": [
+                "z"
+              ]
+            }
+          ]
+        },
+        {
+          "pluginId": "f",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0",
+              "kind": "command",
+              "command": "run",
+              "dependsOn": [
+                "z"
+              ]
+            }
+          ]
+        },
+        {
+          "pluginId": "g",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": "^1.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "a@1.0.0": {
+          "state": "rejected",
+          "reason": "descriptor-invalid"
+        },
+        "b@1.0.0": {
+          "state": "rejected",
+          "reason": "descriptor-invalid"
+        },
+        "c@1.0.0": {
+          "state": "rejected",
+          "reason": "descriptor-invalid"
+        },
+        "d@1.0.0": {
+          "state": "rejected",
+          "reason": "descriptor-invalid"
+        },
+        "e@1.0.0": {
+          "state": "rejected",
+          "reason": "descriptor-invalid"
+        },
+        "f@1.0.0": {
+          "state": "rejected",
+          "reason": "descriptor-invalid"
+        },
+        "g@1.0.0": {
+          "state": "rejected",
+          "reason": "descriptor-invalid"
+        }
+      }
+    },
+    {
+      "id": "R07-duplicate-identity",
+      "description": "Two packages claim the same ID and version: both are rejected, and the other version of the ID is selected.",
+      "host": {
+        "hostId": "sample",
+        "hostApi": "1.4.0",
+        "profile": "1.0.0",
+        "allowPrerelease": false,
+        "points": [
+          {
+            "id": "sample.report",
+            "api": "1.2.0",
+            "kinds": [
+              "command"
+            ]
+          },
+          {
+            "id": "sample.rule-set",
+            "api": "1.0.0",
+            "kinds": [
+              "data"
+            ]
+          }
+        ]
+      },
+      "candidates": [
+        {
+          "pluginId": "a",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "a",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "a",
+          "pluginVersion": "0.9.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "a@1.0.0": {
+          "state": "rejected",
+          "reason": "duplicate-identity"
+        },
+        "a@0.9.0": {
+          "state": "resolved"
+        }
+      }
+    },
+    {
+      "id": "R08-highest-stable",
+      "description": "Highest acceptable stable version is selected; a prerelease without host opt-in is refused.",
+      "host": {
+        "hostId": "sample",
+        "hostApi": "1.4.0",
+        "profile": "1.0.0",
+        "allowPrerelease": false,
+        "points": [
+          {
+            "id": "sample.report",
+            "api": "1.2.0",
+            "kinds": [
+              "command"
+            ]
+          },
+          {
+            "id": "sample.rule-set",
+            "api": "1.0.0",
+            "kinds": [
+              "data"
+            ]
+          }
+        ]
+      },
+      "candidates": [
+        {
+          "pluginId": "a",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "a",
+          "pluginVersion": "1.2.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "a",
+          "pluginVersion": "2.0.0-beta.1",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "a@1.0.0": {
+          "state": "not-selected"
+        },
+        "a@1.2.0": {
+          "state": "resolved"
+        },
+        "a@2.0.0-beta.1": {
+          "state": "rejected",
+          "reason": "prerelease-refused"
+        }
+      }
+    },
+    {
+      "id": "R09-prerelease-opt-in",
+      "description": "With host opt-in a prerelease is an ordinary candidate.",
+      "host": {
+        "hostId": "sample",
+        "hostApi": "1.4.0",
+        "profile": "1.0.0",
+        "allowPrerelease": true,
+        "points": [
+          {
+            "id": "sample.report",
+            "api": "1.2.0",
+            "kinds": [
+              "command"
+            ]
+          },
+          {
+            "id": "sample.rule-set",
+            "api": "1.0.0",
+            "kinds": [
+              "data"
+            ]
+          }
+        ]
+      },
+      "candidates": [
+        {
+          "pluginId": "a",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "a",
+          "pluginVersion": "1.2.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "a",
+          "pluginVersion": "2.0.0-beta.1",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "a@1.0.0": {
+          "state": "not-selected"
+        },
+        "a@1.2.0": {
+          "state": "not-selected"
+        },
+        "a@2.0.0-beta.1": {
+          "state": "resolved"
+        }
+      }
+    },
+    {
+      "id": "R10-lock-preferred",
+      "description": "A locked version that is acceptable wins over a higher one.",
+      "host": {
+        "hostId": "sample",
+        "hostApi": "1.4.0",
+        "profile": "1.0.0",
+        "allowPrerelease": false,
+        "points": [
+          {
+            "id": "sample.report",
+            "api": "1.2.0",
+            "kinds": [
+              "command"
+            ]
+          },
+          {
+            "id": "sample.rule-set",
+            "api": "1.0.0",
+            "kinds": [
+              "data"
+            ]
+          }
+        ]
+      },
+      "lock": {
+        "a": "1.0.0"
+      },
+      "candidates": [
+        {
+          "pluginId": "a",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "a",
+          "pluginVersion": "1.2.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "a@1.0.0": {
+          "state": "resolved"
+        },
+        "a@1.2.0": {
+          "state": "not-selected"
+        }
+      }
+    },
+    {
+      "id": "R11-lock-unavailable",
+      "description": "A lock naming a version that is absent or rejected falls back to the highest acceptable version.",
+      "host": {
+        "hostId": "sample",
+        "hostApi": "1.4.0",
+        "profile": "1.0.0",
+        "allowPrerelease": false,
+        "points": [
+          {
+            "id": "sample.report",
+            "api": "1.2.0",
+            "kinds": [
+              "command"
+            ]
+          },
+          {
+            "id": "sample.rule-set",
+            "api": "1.0.0",
+            "kinds": [
+              "data"
+            ]
+          }
+        ]
+      },
+      "lock": {
+        "a": "1.1.0",
+        "b": "1.0.0"
+      },
+      "candidates": [
+        {
+          "pluginId": "a",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "a",
+          "pluginVersion": "1.2.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "b",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "other",
+            "hostApi": ">=1.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "b",
+          "pluginVersion": "0.5.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "a@1.0.0": {
+          "state": "not-selected"
+        },
+        "a@1.2.0": {
+          "state": "resolved"
+        },
+        "b@1.0.0": {
+          "state": "rejected",
+          "reason": "host-mismatch"
+        },
+        "b@0.5.0": {
+          "state": "resolved"
+        }
+      }
+    },
+    {
+      "id": "R12-dependency-missing",
+      "description": "A missing required dependency rejects the plugin and everything that requires it, and nothing else.",
+      "host": {
+        "hostId": "sample",
+        "hostApi": "1.4.0",
+        "profile": "1.0.0",
+        "allowPrerelease": false,
+        "points": [
+          {
+            "id": "sample.report",
+            "api": "1.2.0",
+            "kinds": [
+              "command"
+            ]
+          },
+          {
+            "id": "sample.rule-set",
+            "api": "1.0.0",
+            "kinds": [
+              "data"
+            ]
+          }
+        ]
+      },
+      "candidates": [
+        {
+          "pluginId": "a",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [
+            {
+              "id": "b",
+              "range": ">=1.0.0"
+            }
+          ],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "b",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [
+            {
+              "id": "c",
+              "range": ">=1.0.0"
+            }
+          ],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "u",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "a@1.0.0": {
+          "state": "rejected",
+          "reason": "dependency-rejected"
+        },
+        "b@1.0.0": {
+          "state": "rejected",
+          "reason": "dependency-missing"
+        },
+        "u@1.0.0": {
+          "state": "resolved"
+        }
+      }
+    },
+    {
+      "id": "R13-dependency-version-mismatch",
+      "description": "The selected version of a required dependency is outside the range.",
+      "host": {
+        "hostId": "sample",
+        "hostApi": "1.4.0",
+        "profile": "1.0.0",
+        "allowPrerelease": false,
+        "points": [
+          {
+            "id": "sample.report",
+            "api": "1.2.0",
+            "kinds": [
+              "command"
+            ]
+          },
+          {
+            "id": "sample.rule-set",
+            "api": "1.0.0",
+            "kinds": [
+              "data"
+            ]
+          }
+        ]
+      },
+      "candidates": [
+        {
+          "pluginId": "a",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [
+            {
+              "id": "b",
+              "range": ">=2.0.0"
+            }
+          ],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "b",
+          "pluginVersion": "1.5.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "a@1.0.0": {
+          "state": "rejected",
+          "reason": "dependency-version-mismatch"
+        },
+        "b@1.5.0": {
+          "state": "resolved"
+        }
+      }
+    },
+    {
+      "id": "R14-no-backtracking",
+      "description": "Selection is per ID and does not search: the highest version is selected even when a lower one would satisfy a dependent. A lock entry is how an operator pins the lower one.",
+      "host": {
+        "hostId": "sample",
+        "hostApi": "1.4.0",
+        "profile": "1.0.0",
+        "allowPrerelease": false,
+        "points": [
+          {
+            "id": "sample.report",
+            "api": "1.2.0",
+            "kinds": [
+              "command"
+            ]
+          },
+          {
+            "id": "sample.rule-set",
+            "api": "1.0.0",
+            "kinds": [
+              "data"
+            ]
+          }
+        ]
+      },
+      "candidates": [
+        {
+          "pluginId": "a",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [
+            {
+              "id": "b",
+              "range": ">=1.0.0 <2.0.0"
+            }
+          ],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "b",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "b",
+          "pluginVersion": "2.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "a@1.0.0": {
+          "state": "rejected",
+          "reason": "dependency-version-mismatch"
+        },
+        "b@1.0.0": {
+          "state": "not-selected"
+        },
+        "b@2.0.0": {
+          "state": "resolved"
+        }
+      }
+    },
+    {
+      "id": "R15-no-backtracking-locked",
+      "description": "The same set with a lock entry pinning the lower version resolves.",
+      "host": {
+        "hostId": "sample",
+        "hostApi": "1.4.0",
+        "profile": "1.0.0",
+        "allowPrerelease": false,
+        "points": [
+          {
+            "id": "sample.report",
+            "api": "1.2.0",
+            "kinds": [
+              "command"
+            ]
+          },
+          {
+            "id": "sample.rule-set",
+            "api": "1.0.0",
+            "kinds": [
+              "data"
+            ]
+          }
+        ]
+      },
+      "lock": {
+        "b": "1.0.0"
+      },
+      "candidates": [
+        {
+          "pluginId": "a",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [
+            {
+              "id": "b",
+              "range": ">=1.0.0 <2.0.0"
+            }
+          ],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "b",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "b",
+          "pluginVersion": "2.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "a@1.0.0": {
+          "state": "resolved"
+        },
+        "b@1.0.0": {
+          "state": "resolved"
+        },
+        "b@2.0.0": {
+          "state": "not-selected"
+        }
+      }
+    },
+    {
+      "id": "R16-dependency-cycle",
+      "description": "Every member of a cycle is rejected, plugins that require a member are rejected as dependents, and an unrelated plugin resolves.",
+      "host": {
+        "hostId": "sample",
+        "hostApi": "1.4.0",
+        "profile": "1.0.0",
+        "allowPrerelease": false,
+        "points": [
+          {
+            "id": "sample.report",
+            "api": "1.2.0",
+            "kinds": [
+              "command"
+            ]
+          },
+          {
+            "id": "sample.rule-set",
+            "api": "1.0.0",
+            "kinds": [
+              "data"
+            ]
+          }
+        ]
+      },
+      "candidates": [
+        {
+          "pluginId": "a",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [
+            {
+              "id": "b",
+              "range": ">=1.0.0"
+            }
+          ],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "b",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [
+            {
+              "id": "c",
+              "range": ">=1.0.0"
+            }
+          ],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "c",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [
+            {
+              "id": "a",
+              "range": ">=1.0.0"
+            }
+          ],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "d",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [
+            {
+              "id": "a",
+              "range": ">=1.0.0"
+            }
+          ],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "u",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "a@1.0.0": {
+          "state": "rejected",
+          "reason": "dependency-cycle"
+        },
+        "b@1.0.0": {
+          "state": "rejected",
+          "reason": "dependency-cycle"
+        },
+        "c@1.0.0": {
+          "state": "rejected",
+          "reason": "dependency-cycle"
+        },
+        "d@1.0.0": {
+          "state": "rejected",
+          "reason": "dependency-rejected"
+        },
+        "u@1.0.0": {
+          "state": "resolved"
+        }
+      }
+    },
+    {
+      "id": "R17-cycle-through-optional-edge",
+      "description": "An optional dependency that is present and in range orders activation, so it can close a cycle.",
+      "host": {
+        "hostId": "sample",
+        "hostApi": "1.4.0",
+        "profile": "1.0.0",
+        "allowPrerelease": false,
+        "points": [
+          {
+            "id": "sample.report",
+            "api": "1.2.0",
+            "kinds": [
+              "command"
+            ]
+          },
+          {
+            "id": "sample.rule-set",
+            "api": "1.0.0",
+            "kinds": [
+              "data"
+            ]
+          }
+        ]
+      },
+      "candidates": [
+        {
+          "pluginId": "a",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [
+            {
+              "id": "b",
+              "range": ">=1.0.0",
+              "optional": true
+            }
+          ],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "b",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [
+            {
+              "id": "a",
+              "range": ">=1.0.0"
+            }
+          ],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "a@1.0.0": {
+          "state": "rejected",
+          "reason": "dependency-cycle"
+        },
+        "b@1.0.0": {
+          "state": "rejected",
+          "reason": "dependency-cycle"
+        }
+      }
+    },
+    {
+      "id": "R18-optional-dependency-absent",
+      "description": "A missing optional dependency disables only the contributions that name it.",
+      "host": {
+        "hostId": "sample",
+        "hostApi": "1.4.0",
+        "profile": "1.0.0",
+        "allowPrerelease": false,
+        "points": [
+          {
+            "id": "sample.report",
+            "api": "1.2.0",
+            "kinds": [
+              "command"
+            ]
+          },
+          {
+            "id": "sample.rule-set",
+            "api": "1.0.0",
+            "kinds": [
+              "data"
+            ]
+          }
+        ]
+      },
+      "candidates": [
+        {
+          "pluginId": "a",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [
+            {
+              "id": "b",
+              "range": ">=1.0.0",
+              "optional": true
+            }
+          ],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0",
+              "kind": "command",
+              "command": "run"
+            },
+            {
+              "id": "extra",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0",
+              "kind": "command",
+              "command": "run",
+              "dependsOn": [
+                "b"
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "a@1.0.0": {
+          "state": "resolved",
+          "disabledContributions": [
+            "extra"
+          ]
+        }
+      }
+    },
+    {
+      "id": "R19-optional-dependency-rejected",
+      "description": "A rejected optional dependency disables only the contributions that name it.",
+      "host": {
+        "hostId": "sample",
+        "hostApi": "1.4.0",
+        "profile": "1.0.0",
+        "allowPrerelease": false,
+        "points": [
+          {
+            "id": "sample.report",
+            "api": "1.2.0",
+            "kinds": [
+              "command"
+            ]
+          },
+          {
+            "id": "sample.rule-set",
+            "api": "1.0.0",
+            "kinds": [
+              "data"
+            ]
+          }
+        ]
+      },
+      "candidates": [
+        {
+          "pluginId": "a",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [
+            {
+              "id": "b",
+              "range": ">=1.0.0",
+              "optional": true
+            }
+          ],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0",
+              "kind": "command",
+              "command": "run"
+            },
+            {
+              "id": "extra",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0",
+              "kind": "command",
+              "command": "run",
+              "dependsOn": [
+                "b"
+              ]
+            }
+          ]
+        },
+        {
+          "pluginId": "b",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [
+            {
+              "id": "z",
+              "range": ">=1.0.0"
+            }
+          ],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "a@1.0.0": {
+          "state": "resolved",
+          "disabledContributions": [
+            "extra"
+          ]
+        },
+        "b@1.0.0": {
+          "state": "rejected",
+          "reason": "dependency-missing"
+        }
+      }
+    },
+    {
+      "id": "R20-optional-dependency-out-of-range",
+      "description": "An optional dependency outside its range disables the contributions that name it and orders nothing.",
+      "host": {
+        "hostId": "sample",
+        "hostApi": "1.4.0",
+        "profile": "1.0.0",
+        "allowPrerelease": false,
+        "points": [
+          {
+            "id": "sample.report",
+            "api": "1.2.0",
+            "kinds": [
+              "command"
+            ]
+          },
+          {
+            "id": "sample.rule-set",
+            "api": "1.0.0",
+            "kinds": [
+              "data"
+            ]
+          }
+        ]
+      },
+      "candidates": [
+        {
+          "pluginId": "a",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [
+            {
+              "id": "b",
+              "range": ">=2.0.0",
+              "optional": true
+            }
+          ],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0",
+              "kind": "command",
+              "command": "run"
+            },
+            {
+              "id": "extra",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0",
+              "kind": "command",
+              "command": "run",
+              "dependsOn": [
+                "b"
+              ]
+            }
+          ]
+        },
+        {
+          "pluginId": "b",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [
+            {
+              "id": "a",
+              "range": ">=1.0.0"
+            }
+          ],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "a@1.0.0": {
+          "state": "resolved",
+          "disabledContributions": [
+            "extra"
+          ]
+        },
+        "b@1.0.0": {
+          "state": "resolved"
+        }
+      }
+    },
+    {
+      "id": "R21-optional-dependency-present",
+      "description": "A present, in-range optional dependency leaves every contribution enabled.",
+      "host": {
+        "hostId": "sample",
+        "hostApi": "1.4.0",
+        "profile": "1.0.0",
+        "allowPrerelease": false,
+        "points": [
+          {
+            "id": "sample.report",
+            "api": "1.2.0",
+            "kinds": [
+              "command"
+            ]
+          },
+          {
+            "id": "sample.rule-set",
+            "api": "1.0.0",
+            "kinds": [
+              "data"
+            ]
+          }
+        ]
+      },
+      "candidates": [
+        {
+          "pluginId": "a",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [
+            {
+              "id": "b",
+              "range": ">=1.0.0",
+              "optional": true
+            }
+          ],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0",
+              "kind": "command",
+              "command": "run"
+            },
+            {
+              "id": "extra",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0",
+              "kind": "command",
+              "command": "run",
+              "dependsOn": [
+                "b"
+              ]
+            }
+          ]
+        },
+        {
+          "pluginId": "b",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "a@1.0.0": {
+          "state": "resolved"
+        },
+        "b@1.0.0": {
+          "state": "resolved"
+        }
+      }
+    },
+    {
+      "id": "R22-rejection-before-selection",
+      "description": "A rejected higher version is never selected; the highest acceptable one is.",
+      "host": {
+        "hostId": "sample",
+        "hostApi": "1.4.0",
+        "profile": "1.0.0",
+        "allowPrerelease": false,
+        "points": [
+          {
+            "id": "sample.report",
+            "api": "1.2.0",
+            "kinds": [
+              "command"
+            ]
+          },
+          {
+            "id": "sample.rule-set",
+            "api": "1.0.0",
+            "kinds": [
+              "data"
+            ]
+          }
+        ]
+      },
+      "candidates": [
+        {
+          "pluginId": "a",
+          "pluginVersion": "2.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "a",
+          "pluginVersion": "1.1.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        },
+        {
+          "pluginId": "b",
+          "pluginVersion": "1.0.0",
+          "commands": [
+            "run"
+          ],
+          "requires": {
+            "hostId": "sample",
+            "hostApi": ">=1.0.0 <2.0.0",
+            "pluginContractProfile": "1.0.0"
+          },
+          "dependencies": [
+            {
+              "id": "a",
+              "range": ">=1.0.0"
+            }
+          ],
+          "contributions": [
+            {
+              "id": "main",
+              "point": "sample.report",
+              "pointApi": ">=1.0.0 <2.0.0",
+              "kind": "command",
+              "command": "run"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "a@2.0.0": {
+          "state": "rejected",
+          "reason": "host-api-unsupported"
+        },
+        "a@1.1.0": {
+          "state": "resolved"
+        },
+        "b@1.0.0": {
+          "state": "resolved"
+        }
+      }
+    }
+  ]
+}

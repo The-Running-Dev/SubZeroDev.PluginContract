@@ -1,0 +1,151 @@
+{
+  "description": "Shared package-verification corpus for 05-app-extension-profile.md, Package verification. Each case names a package directory beside this file, the host policy, and the outcome: verified (release, structure verified; the signature itself is outside this corpus), development, or the reason code. contentDigest is the SHA-256 of the descriptor's canonical JSON.",
+  "cases": [
+    {
+      "id": "P01-release-valid",
+      "package": "P01-release-valid",
+      "policy": {
+        "allowDevelopment": true
+      },
+      "expected": "verified",
+      "contentDigest": "61bc70fa6509c077fc1b3fdc82b5de633ab4ad4185387c46561e7ae5c4f7ed3d"
+    },
+    {
+      "id": "P02-development-valid",
+      "package": "P02-development-valid",
+      "policy": {
+        "allowDevelopment": true
+      },
+      "expected": "development"
+    },
+    {
+      "id": "P02-development-refused",
+      "package": "P02-development-valid",
+      "policy": {
+        "allowDevelopment": false
+      },
+      "expected": "development-refused"
+    },
+    {
+      "id": "P01-release-valid-under-strict-policy",
+      "package": "P01-release-valid",
+      "policy": {
+        "allowDevelopment": false
+      },
+      "expected": "verified",
+      "contentDigest": "61bc70fa6509c077fc1b3fdc82b5de633ab4ad4185387c46561e7ae5c4f7ed3d"
+    },
+    {
+      "id": "P03-digest-mismatch",
+      "package": "P03-digest-mismatch",
+      "policy": {
+        "allowDevelopment": true
+      },
+      "expected": "digest-mismatch"
+    },
+    {
+      "id": "P04-size-mismatch",
+      "package": "P04-size-mismatch",
+      "policy": {
+        "allowDevelopment": true
+      },
+      "expected": "digest-mismatch"
+    },
+    {
+      "id": "P05-unlisted-file",
+      "package": "P05-unlisted-file",
+      "policy": {
+        "allowDevelopment": true
+      },
+      "expected": "unlisted-file"
+    },
+    {
+      "id": "P06-file-missing",
+      "package": "P06-file-missing",
+      "policy": {
+        "allowDevelopment": true
+      },
+      "expected": "file-missing"
+    },
+    {
+      "id": "P07-signature-missing",
+      "package": "P07-signature-missing",
+      "policy": {
+        "allowDevelopment": true
+      },
+      "expected": "signature-missing"
+    },
+    {
+      "id": "P08-identity-mismatch",
+      "package": "P08-identity-mismatch",
+      "policy": {
+        "allowDevelopment": true
+      },
+      "expected": "identity-mismatch"
+    },
+    {
+      "id": "P09-manifest-unbound",
+      "package": "P09-manifest-unbound",
+      "policy": {
+        "allowDevelopment": true
+      },
+      "expected": "descriptor-invalid"
+    },
+    {
+      "id": "P10-path-collision",
+      "package": "P10-path-collision",
+      "policy": {
+        "allowDevelopment": true
+      },
+      "expected": "path-collision"
+    },
+    {
+      "id": "P11-files-unsorted",
+      "package": "P11-files-unsorted",
+      "policy": {
+        "allowDevelopment": true
+      },
+      "expected": "descriptor-invalid"
+    },
+    {
+      "id": "P12-descriptor-schema-invalid",
+      "package": "P12-descriptor-schema-invalid",
+      "policy": {
+        "allowDevelopment": true
+      },
+      "expected": "schema-invalid"
+    },
+    {
+      "id": "P13-extension-schema-invalid",
+      "package": "P13-extension-schema-invalid",
+      "policy": {
+        "allowDevelopment": true
+      },
+      "expected": "schema-invalid"
+    },
+    {
+      "id": "P14-manifest-not-app-profile",
+      "package": "P14-manifest-not-app-profile",
+      "policy": {
+        "allowDevelopment": true
+      },
+      "expected": "schema-invalid"
+    },
+    {
+      "id": "P15-extension-missing",
+      "package": "P15-extension-missing",
+      "policy": {
+        "allowDevelopment": true
+      },
+      "expected": "descriptor-invalid"
+    },
+    {
+      "id": "P16-extension-unbound",
+      "package": "P16-extension-unbound",
+      "policy": {
+        "allowDevelopment": true
+      },
+      "expected": "descriptor-invalid"
+    }
+  ]
+}

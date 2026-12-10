@@ -1,0 +1,198 @@
+{
+  "description": "Shared corpus for the version-range grammar in 05-app-extension-profile.md. matches: whether version satisfies range, with prerelease opt-in as stated. precedence: versions in ascending SemVer precedence. invalidRanges: strings the grammar refuses; a host rejects them as descriptor-invalid and never evaluates them.",
+  "matches": [
+    {
+      "range": ">=1.0.0 <2.0.0",
+      "version": "1.0.0",
+      "allowPrerelease": false,
+      "expected": true
+    },
+    {
+      "range": ">=1.0.0 <2.0.0",
+      "version": "1.9.99",
+      "allowPrerelease": false,
+      "expected": true
+    },
+    {
+      "range": ">=1.0.0 <2.0.0",
+      "version": "2.0.0",
+      "allowPrerelease": false,
+      "expected": false
+    },
+    {
+      "range": ">=1.0.0 <2.0.0",
+      "version": "0.9.9",
+      "allowPrerelease": false,
+      "expected": false
+    },
+    {
+      "range": "1.2.3",
+      "version": "1.2.3",
+      "allowPrerelease": false,
+      "expected": true
+    },
+    {
+      "range": "1.2.3",
+      "version": "1.2.4",
+      "allowPrerelease": false,
+      "expected": false
+    },
+    {
+      "range": "=1.2.3",
+      "version": "1.2.3",
+      "allowPrerelease": false,
+      "expected": true
+    },
+    {
+      "range": "=1.2.3",
+      "version": "1.2.3+build.5",
+      "allowPrerelease": false,
+      "expected": true
+    },
+    {
+      "range": ">1.0.0",
+      "version": "1.0.0",
+      "allowPrerelease": false,
+      "expected": false
+    },
+    {
+      "range": ">1.0.0",
+      "version": "1.0.1",
+      "allowPrerelease": false,
+      "expected": true
+    },
+    {
+      "range": "<=1.4.0",
+      "version": "1.4.0",
+      "allowPrerelease": false,
+      "expected": true
+    },
+    {
+      "range": "<=1.4.0",
+      "version": "1.4.1",
+      "allowPrerelease": false,
+      "expected": false
+    },
+    {
+      "range": ">=1.0.0",
+      "version": "10.0.0",
+      "allowPrerelease": false,
+      "expected": true
+    },
+    {
+      "range": ">=1.10.0",
+      "version": "1.9.0",
+      "allowPrerelease": false,
+      "expected": false
+    },
+    {
+      "range": ">=1.10.0",
+      "version": "1.10.0",
+      "allowPrerelease": false,
+      "expected": true
+    },
+    {
+      "range": ">2.0.0 <1.0.0",
+      "version": "1.5.0",
+      "allowPrerelease": false,
+      "expected": false
+    },
+    {
+      "range": ">=1.0.0 <2.0.0",
+      "version": "1.5.0-beta.1",
+      "allowPrerelease": false,
+      "expected": false
+    },
+    {
+      "range": ">=1.0.0 <2.0.0",
+      "version": "1.5.0-beta.1",
+      "allowPrerelease": true,
+      "expected": true
+    },
+    {
+      "range": ">=1.0.0 <2.0.0",
+      "version": "2.0.0-rc.1",
+      "allowPrerelease": false,
+      "expected": false
+    },
+    {
+      "range": ">=1.0.0 <2.0.0",
+      "version": "2.0.0-rc.1",
+      "allowPrerelease": true,
+      "expected": true
+    },
+    {
+      "range": ">=1.0.0",
+      "version": "1.0.0-rc.1",
+      "allowPrerelease": true,
+      "expected": false
+    },
+    {
+      "range": "1.0.0",
+      "version": "1.0.0-rc.1",
+      "allowPrerelease": true,
+      "expected": false
+    },
+    {
+      "range": ">=1.0.0 <2.0.0",
+      "version": "1.0.0+build",
+      "allowPrerelease": false,
+      "expected": true
+    },
+    {
+      "range": "<1.0.0",
+      "version": "1.0.0+build",
+      "allowPrerelease": false,
+      "expected": false
+    },
+    {
+      "range": ">=1.0.0 <1.0.1",
+      "version": "1.0.1-alpha",
+      "allowPrerelease": true,
+      "expected": true
+    },
+    {
+      "range": ">=1.0.0",
+      "version": "1.0.0-alpha.beta",
+      "allowPrerelease": true,
+      "expected": false
+    }
+  ],
+  "precedence": [
+    "1.0.0-alpha",
+    "1.0.0-alpha.1",
+    "1.0.0-alpha.beta",
+    "1.0.0-beta",
+    "1.0.0-beta.2",
+    "1.0.0-beta.11",
+    "1.0.0-rc.1",
+    "1.0.0",
+    "1.0.1",
+    "1.1.0",
+    "2.0.0",
+    "10.0.0"
+  ],
+  "invalidRanges": [
+    "",
+    "^1.0.0",
+    "~1.0.0",
+    "1.x",
+    "1.0.x",
+    "*",
+    "1.0.0 || 2.0.0",
+    ">=1.0.0-beta.1",
+    "1.0",
+    ">= 1.0.0",
+    ">=1.0.0  <2.0.0",
+    " >=1.0.0",
+    ">=1.0.0 ",
+    "=>1.0.0",
+    "01.0.0",
+    "1.0.0 - 2.0.0",
+    "v1.0.0",
+    ">=1.0.0+build",
+    ">1.0.0-0",
+    ">=1.0.0-alpha <1.0.0",
+    "1.0.0-alpha.1"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "pluginId": "sample.report-tools",
+  "pluginVersion": "1.2.0",
+  "mode": "release",
+  "manifest": "plugin.json",
+  "extension": "extension.json",
+  "files": [
+    {
+      "path": "bin/report-tools.dll",
+      "size": 20480,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "path": "extension.json",
+      "size": 512,
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "path": "plugin.json",
+      "size": 900,
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  ]
+}

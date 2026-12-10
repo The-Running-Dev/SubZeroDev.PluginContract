@@ -1,0 +1,14 @@
+{
+  "name": "subzerodev-plugincontract-check",
+  "private": true,
+  "description": "Validates the contract's schemas under ajv strict mode and runs the shared fixture corpora against reference checks.",
+  "type": "module",
+  "scripts": {
+    "check": "node check.mjs"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "yaml": "2.9.1"
+  }
+}

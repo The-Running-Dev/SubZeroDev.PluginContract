@@ -8,6 +8,8 @@ dist/
 artifacts/
 bin/
 obj/
+# Package fixtures are byte-exact test data, and bin/ is part of a package layout.
+!fixtures/packages/**/bin/
 
 # Docusaurus, if a documentation site is added here
 .docusaurus/

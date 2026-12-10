@@ -36,6 +36,17 @@ under the Automator has failed ADR-004 and is much harder to develop and diagnos
 | `--quiet`                      | Suppress non-essential stderr output. Does not affect stdout. |
 | `--dry-run`                    | Required for any command with side effects.                   |
 
+### Input file
+
+`--input <path>` names a JSON file holding the command input object, validated against the command's
+`inputSchema`. It is **required for every command under the app-extension profile**, where it is the
+only way input reaches a plugin, and recommended under the baseline, where it spares a host from
+mapping an object onto options. Options given beside it override the file's values, following the
+precedence below.
+
+The exact argument order a host uses, and when it refuses to start a process, are in
+`04-plugin-contract.md`, Invocation.
+
 ### Resolving the output-format contradiction
 
 The original set specified `--output-format text|json` in `08` while the plugin contract described a
@@ -69,7 +80,8 @@ Defined once in `04-plugin-contract.md`. Plugins do not restate the table; they 
   answer, and a prompt in a container is an indefinite hang rather than an error.
 - **No TTY assumptions.** Colour and progress rendering are disabled when stdout is not a TTY, and
   always in JSON mode.
-- `stdin` is read only when a command documents it.
+- `stdin` is read only when a command documents it, and never under the app-extension profile, where
+  the host closes it.
 
 ## Configuration precedence
 

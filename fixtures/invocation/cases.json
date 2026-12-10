@@ -1,0 +1,123 @@
+{
+  "description": "Shared argv-binding corpus for 04-plugin-contract.md, Invocation, under the app-extension profile. expected is the exact argument array a host passes to process creation, or refused when the host must not spawn. Paths are absolute on the platform that produced them; the corpus does not resolve them.",
+  "cases": [
+    {
+      "id": "I01-minimal",
+      "entrypoint": [
+        "bin/report-tools"
+      ],
+      "command": "summarize",
+      "input": "/run/inv-1/input.json",
+      "expected": [
+        "bin/report-tools",
+        "summarize",
+        "--output-format",
+        "json",
+        "--input",
+        "/run/inv-1/input.json"
+      ]
+    },
+    {
+      "id": "I02-all-options",
+      "entrypoint": [
+        "dotnet",
+        "bin/report-tools.dll"
+      ],
+      "command": "summarize",
+      "config": "/etc/sample/report-tools.json",
+      "input": "/run/inv-2/input.json",
+      "dryRun": true,
+      "expected": [
+        "dotnet",
+        "bin/report-tools.dll",
+        "summarize",
+        "--output-format",
+        "json",
+        "--config",
+        "/etc/sample/report-tools.json",
+        "--input",
+        "/run/inv-2/input.json",
+        "--dry-run"
+      ]
+    },
+    {
+      "id": "I03-spaces-are-one-element",
+      "entrypoint": [
+        "node",
+        "dist/cli.js"
+      ],
+      "command": "summarize",
+      "config": "C:\\Users\\Sample User\\config.json",
+      "input": "C:\\Users\\Sample User\\AppData\\Local\\Temp\\inv 3\\input.json",
+      "expected": [
+        "node",
+        "dist/cli.js",
+        "summarize",
+        "--output-format",
+        "json",
+        "--config",
+        "C:\\Users\\Sample User\\config.json",
+        "--input",
+        "C:\\Users\\Sample User\\AppData\\Local\\Temp\\inv 3\\input.json"
+      ]
+    },
+    {
+      "id": "I04-shell-metacharacters-are-data",
+      "entrypoint": [
+        "bin/report-tools"
+      ],
+      "command": "summarize",
+      "input": "/run/inv-4;rm -rf ~/$(id)/input.json",
+      "expected": [
+        "bin/report-tools",
+        "summarize",
+        "--output-format",
+        "json",
+        "--input",
+        "/run/inv-4;rm -rf ~/$(id)/input.json"
+      ]
+    },
+    {
+      "id": "I05-relative-input-refused",
+      "entrypoint": [
+        "bin/report-tools"
+      ],
+      "command": "summarize",
+      "input": "input.json",
+      "expected": "refused"
+    },
+    {
+      "id": "I06-dash-leading-path-refused",
+      "entrypoint": [
+        "bin/report-tools"
+      ],
+      "command": "summarize",
+      "input": "--config=/etc/passwd",
+      "expected": "refused"
+    },
+    {
+      "id": "I07-missing-input-refused",
+      "entrypoint": [
+        "bin/report-tools"
+      ],
+      "command": "summarize",
+      "expected": "refused"
+    },
+    {
+      "id": "I08-nul-in-path-refused",
+      "entrypoint": [
+        "bin/report-tools"
+      ],
+      "command": "summarize",
+      "input": "/run/inv-8/in\u0000put.json",
+      "expected": "refused"
+    },
+    {
+      "id": "I09-empty-entrypoint-refused",
+      "entrypoint": [],
+      "command": "summarize",
+      "input": "/run/inv-9/input.json",
+      "expected": "refused"
+    }
+  ]
+}
