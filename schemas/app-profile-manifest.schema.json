@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.subzerodev.com/app-profile-manifest/1.0.0/app-profile-manifest.schema.json",
+  "title": "SubZeroDev Plugin Manifest under the App-Extension Profile",
+  "description": "A plugin manifest as the app-extension profile 1.0 accepts it: valid under plugin-manifest 1.0.0, and every command declares an input and an output schema. The baseline schema keeps both optional, because requiring them there would invalidate existing manifests, which is a major version. See 05-app-extension-profile.md.",
+  "allOf": [
+    { "$ref": "https://schemas.subzerodev.com/plugin-manifest/1.0.0/plugin-manifest.schema.json" },
+    {
+      "type": "object",
+      "properties": {
+        "commands": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "inputSchema": { "type": "string" },
+              "outputSchema": { "type": "string" }
+            },
+            "required": ["inputSchema", "outputSchema"]
+          }
+        }
+      }
+    }
+  ]
+}

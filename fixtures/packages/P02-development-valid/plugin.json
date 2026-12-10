@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "sample.report-tools",
+  "name": "Report Tools",
+  "version": "1.3.0-dev",
+  "description": "Summarizes reports for the sample host.",
+  "license": "MIT",
+  "commands": [
+    {
+      "id": "summarize",
+      "description": "Summarize a report.",
+      "idempotency": "idempotent",
+      "inputSchema": "schemas/summarize.input.schema.json",
+      "outputSchema": "schemas/summarize.output.schema.json"
+    }
+  ],
+  "runtimes": [
+    {
+      "id": "process",
+      "type": "process",
+      "entrypoint": [
+        "bin/report-tools"
+      ]
+    }
+  ],
+  "capabilities": {
+    "filesystem": {
+      "read": [
+        "config"
+      ],
+      "write": [
+        "output"
+      ]
+    }
+  }
+}

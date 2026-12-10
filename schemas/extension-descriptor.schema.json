@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.subzerodev.com/extension-descriptor/1.0.0/extension-descriptor.schema.json",
+  "title": "SubZeroDev App-Extension Descriptor",
+  "description": "Normative schema for extension.json, the sidecar that places a plugin under the app-extension profile. Every object except metadata is closed: an ignored field here would silently change a compatibility or activation decision. See 05-app-extension-profile.md.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "pluginId",
+    "pluginVersion",
+    "requires",
+    "dependencies",
+    "contributions"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^1\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+      "description": "Descriptor schema version. Major 1 only; a host refuses a higher major."
+    },
+    "pluginId": {
+      "$ref": "#/$defs/pluginId",
+      "description": "Must equal the manifest's id."
+    },
+    "pluginVersion": {
+      "$ref": "#/$defs/semver",
+      "description": "Must equal the manifest's version."
+    },
+    "requires": { "$ref": "#/$defs/requires" },
+    "dependencies": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/dependency" },
+      "description": "Plugin dependencies only. Runtime-private libraries are a different graph and never appear here."
+    },
+    "contributions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/contribution" }
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Descriptive extras. The only open object in the descriptor, and never read for a decision."
+    }
+  },
+  "additionalProperties": false,
+
+  "$defs": {
+    "pluginId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$"
+    },
+
+    "releaseVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+      "description": "A release version: no prerelease, no build metadata."
+    },
+
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$"
+    },
+
+    "versionRange": {
+      "type": "string",
+      "pattern": "^(?:>=|<=|>|<|=)?(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?: (?:>=|<=|>|<|=)?(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*))*$",
+      "description": "Space-separated comparators, all of which must hold. Comparator versions are release versions. No caret, tilde, wildcard or '||': see 05-app-extension-profile.md, Version ranges."
+    },
+
+    "commandId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+
+    "pointId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(\\.[a-z0-9]+(-[a-z0-9]+)*)+$",
+      "description": "At least two dot-separated segments, the first naming the host, e.g. sample.report."
+    },
+
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*(^|[/\\\\])\\.\\.([/\\\\]|$)).+$",
+      "description": "Same confinement rule as the manifest's relativePath."
+    },
+
+    "requires": {
+      "type": "object",
+      "required": ["hostId", "hostApi", "pluginContractProfile"],
+      "properties": {
+        "hostId": {
+          "$ref": "#/$defs/pluginId",
+          "description": "The application this plugin extends. A host with another ID rejects it."
+        },
+        "hostApi": { "$ref": "#/$defs/versionRange" },
+        "pluginContractProfile": {
+          "$ref": "#/$defs/releaseVersion",
+          "description": "App-extension profile version this plugin is written against."
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "dependency": {
+      "type": "object",
+      "required": ["id", "range"],
+      "properties": {
+        "id": { "$ref": "#/$defs/pluginId" },
+        "range": { "$ref": "#/$defs/versionRange" },
+        "optional": {
+          "type": "boolean",
+          "default": false,
+          "description": "An optional dependency never makes the plugin unavailable. Only contributions that name it in dependsOn are disabled when it is absent."
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "contribution": {
+      "type": "object",
+      "required": ["id", "point", "pointApi", "kind"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/commandId",
+          "description": "Unique within the descriptor. Contribution identity is pluginId/id."
+        },
+        "point": { "$ref": "#/$defs/pointId" },
+        "pointApi": { "$ref": "#/$defs/versionRange" },
+        "kind": {
+          "enum": ["command", "data"],
+          "description": "Closed set. A kind a host does not know cannot be handled, so it is refused, like an unknown runtime type."
+        },
+        "command": {
+          "$ref": "#/$defs/commandId",
+          "description": "kind command: a manifest command ID. Its input and output schemas are the manifest's, never restated here."
+        },
+        "data": {
+          "$ref": "#/$defs/relativePath",
+          "description": "kind data: a JSON document in the package, validated against the schema the host registered for the point. No plugin code runs."
+        },
+        "dependsOn": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/pluginId" },
+          "uniqueItems": true,
+          "description": "Optional dependencies this contribution needs. It is disabled, not the plugin, when one is unavailable."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "kind": { "const": "command" } },
+            "required": ["kind"]
+          },
+          "then": {
+            "properties": { "command": { "$ref": "#/$defs/commandId" }, "data": false },
+            "required": ["command"]
+          }
+        },
+        {
+          "if": {
+            "properties": { "kind": { "const": "data" } },
+            "required": ["kind"]
+          },
+          "then": {
+            "properties": { "data": { "$ref": "#/$defs/relativePath" }, "command": false },
+            "required": ["data"]
+          }
+        }
+      ],
+      "additionalProperties": false
+    }
+  }
+}

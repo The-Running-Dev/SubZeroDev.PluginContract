@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "sample.report-tools",
+  "name": "Report Tools",
+  "version": "1.2.0",
+  "description": "Summarizes reports for the sample host.",
+  "license": "MIT",
+  "commands": [
+    {
+      "id": "summarize",
+      "description": "Summarize a report.",
+      "idempotency": "idempotent",
+      "inputSchema": "schemas/summarize.input.schema.json",
+      "outputSchema": "schemas/summarize.output.schema.json",
+      "timeout": "PT1M"
+    },
+    {
+      "id": "chart",
+      "description": "Chart a report.",
+      "idempotency": "idempotent",
+      "outputSchema": "schemas/chart.output.schema.json"
+    }
+  ],
+  "runtimes": [
+    {
+      "id": "dotnet",
+      "type": "dotnet",
+      "packagePath": "bin",
+      "entrypoint": [
+        "dotnet",
+        "bin/report-tools.dll"
+      ]
+    }
+  ],
+  "capabilities": {
+    "filesystem": {
+      "read": [
+        "config"
+      ],
+      "write": [
+        "output"
+      ]
+    }
+  }
+}

@@ -142,6 +142,55 @@ here because the schema rejects such a path at validation time and this proves t
 too — and the runtime has to do more than the schema can: **canonicalize the resolved path and verify
 containment**, since a pattern cannot see where a symlink points.
 
+## App-extension profile checks
+
+These apply to a plugin with an `extension.json` and to a host that implements
+`05-app-extension-profile.md`. A baseline plugin skips them, as a consequence of what it ships
+rather than by declaration.
+
+### A1 — Profile schemas
+
+The manifest validates against `app-profile-manifest.schema.json`, `extension.json` against
+`extension-descriptor.schema.json`, and `plugin-package.json` against
+`package-descriptor.schema.json`.
+
+### A2 — Descriptor consistency
+
+The rules the schemas cannot express hold: identity agrees across the three documents, every range
+parses, IDs are unique, every `command` contribution names a manifest command, and every `dependsOn`
+names a declared optional dependency.
+
+### A3 — Package integrity
+
+A release package lists every file, the listed sizes and digests match, nothing unlisted is present,
+there are no links, and `plugin-package.sigstore.json` verifies against the pinned trusted root. A
+development package is reported as development, with file and signature checks recorded as skipped.
+
+### A4 — Input file invocation
+
+Each command is run with the exact argument vector from `04-plugin-contract.md`, an input file that
+validates against its `inputSchema`, closed stdin, and a fresh working directory. The envelope's
+`data` validates against the command's `outputSchema`.
+
+### A5 — Host corpora
+
+A host implementation, rather than a plugin, passes every case in the shared corpora:
+
+| Corpus                   | Asserts                                                                 |
+| ------------------------ | ----------------------------------------------------------------------- |
+| `fixtures/schemas/`      | Each profile schema accepts its valid documents and rejects the invalid |
+| `fixtures/semver-range/` | Range matching, precedence order, and strings the grammar refuses       |
+| `fixtures/resolution/`   | State and reason code per candidate, and disabled contributions         |
+| `fixtures/packages/`     | Verification outcome, first failing code, and content digest            |
+| `fixtures/invocation/`   | The exact argument vector, or refusal to start the process              |
+
+Two cases are outside the committed corpora and each host tests them with material it creates:
+symbolic links and junctions (`link-refused`), which git does not carry portably, and a bundle that
+fails verification (`signature-invalid`), which needs a live signing identity.
+
+`build/contract-check` runs the corpora against a reference implementation in this repository's CI,
+so a corpus that disagrees with `05` fails here before it fails a host.
+
 ## Fixture plugins
 
 The suite is only trustworthy if it has been shown to fail. Fixtures exist to prove each check

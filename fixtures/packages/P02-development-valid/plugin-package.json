@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0.0",
+  "pluginId": "sample.report-tools",
+  "pluginVersion": "1.3.0-dev",
+  "mode": "development",
+  "manifest": "plugin.json",
+  "extension": "extension.json"
+}

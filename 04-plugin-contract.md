@@ -79,7 +79,6 @@ Every plugin must declare:
 - manifest schema version
 - one or more commands
 - at least one runtime implementation
-- input and output schemas per command
 - declared secrets
 - declared artifacts
 - declared capabilities
@@ -88,6 +87,10 @@ Every plugin must declare:
 
 Each of these is enforced by `schemas/plugin-manifest.schema.json`. Where the schema and this prose
 disagree, that is a defect in one of them — report it rather than working around it.
+
+Input and output schemas per command are optional in the baseline and **required under the
+app-extension profile**, which validates manifests against
+`schemas/app-profile-manifest.schema.json`. See `05-app-extension-profile.md`.
 
 ## Identity
 
@@ -266,6 +269,35 @@ Additional requirements:
 - No TTY is required, and no run may prompt for input.
 - A run must tolerate a read-only configuration mount.
 - All inputs normalize into one command input object before execution.
+
+### Process invocation under the app-extension profile
+
+A host implementing `05-app-extension-profile.md` writes the command input object to a JSON file and
+starts the process with exactly this argument vector:
+
+```text
+<entrypoint...> <command> --output-format json [--config <path>] --input <path> [--dry-run]
+```
+
+- `<entrypoint...>` is the selected runtime's `entrypoint`; resolving its first element to an
+  executable inside the package is the host's job, and the corpus shows it as declared.
+- Each element is passed to process creation as one argument. **There is no shell**, so a path with
+  spaces or shell metacharacters is one element, never re-parsed.
+- `--input` is always present. `--config` and `--dry-run` appear only when the host has a
+  configuration file or the invocation is a dry run, and always in this order.
+- Both paths are absolute: they begin with `/`, a drive letter and a separator (`C:\` or `C:/`), or
+  `\\`. A host refuses to start a process when the entrypoint is empty, the input path is missing,
+  either path is relative — including one beginning with `-`, which a plugin would read as an option
+  — or either path contains a NUL character.
+- The input file validates against the command's `inputSchema` before the process starts, and the
+  envelope's `data` against its `outputSchema` after it exits.
+- **Secrets never appear in the input file**, for the same reason they never appear in `argv`.
+- stdin is closed. The working directory is a fresh directory per invocation, not the package
+  directory and not the host's. The environment is an allowlist the host defines, plus the cache and
+  output variables above and the secrets the manifest declares and the operator granted; nothing
+  else is inherited.
+
+The corpus in `fixtures/invocation/` gives the exact vector for representative cases.
 
 ## Result envelope
 
@@ -550,7 +582,11 @@ Four trust levels, all establishable — see `adr/ADR-004` for the mechanism and
 
 Signatures are Sigstore cosign, over the image digest and the canonical-JSON manifest. Signing
 operates on canonical JSON, never the authored YAML — otherwise a formatter run invalidates a
-signature.
+signature. **Canonical JSON is RFC 8785**, the JSON Canonicalization Scheme, everywhere this
+contract uses the term.
+
+A plugin distributed as a directory rather than an image is bound to its signature by a package
+descriptor instead of an image digest. See `05-app-extension-profile.md`, Package descriptor.
 
 Distribution formats — OCI image, NuGet, npm, PyPI, PowerShell Gallery, archive, remote registration
 — are separate from execution runtime. A plugin distributed as an npm package may still be executed
@@ -578,6 +614,9 @@ and is authoritative for the check list; this is the summary of what it asserts:
 
 The suite is what makes "use this plugin as a template" verifiable rather than aspirational, and it
 is the deliverable that turns this document from prose into a contract.
+Under the app-extension profile, a host additionally passes the shared corpora for version ranges,
+resolution, package verification, and process invocation. See `17-conformance.md`.
+
 
 ## Decisions on previously open points
 

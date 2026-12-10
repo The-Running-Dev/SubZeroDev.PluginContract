@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0.0",
+  "pluginId": "sample.report-tools",
+  "pluginVersion": "1.2.0",
+  "requires": {
+    "hostId": "sample",
+    "hostApi": "",
+    "pluginContractProfile": "1.0.0"
+  },
+  "dependencies": [],
+  "contributions": [
+    {
+      "id": "summary",
+      "point": "sample.report",
+      "pointApi": ">=1.0.0 <2.0.0",
+      "kind": "command",
+      "command": "summarize"
+    }
+  ]
+}

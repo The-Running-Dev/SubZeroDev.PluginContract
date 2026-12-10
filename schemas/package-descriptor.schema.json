@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.subzerodev.com/package-descriptor/1.0.0/package-descriptor.schema.json",
+  "title": "SubZeroDev Verified Package Descriptor",
+  "description": "Normative schema for plugin-package.json, which binds a non-OCI plugin package's manifest, extension descriptor and every payload file by SHA-256. A release descriptor is signed as canonical JSON in plugin-package.sigstore.json beside it. Closed throughout except metadata, because this is the verification surface. See 05-app-extension-profile.md.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "pluginId",
+    "pluginVersion",
+    "mode",
+    "manifest"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^1\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+      "description": "Descriptor schema version. Major 1 only."
+    },
+    "pluginId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$"
+    },
+    "pluginVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$"
+    },
+    "mode": {
+      "enum": [
+        "release",
+        "development"
+      ],
+      "description": "Stated, never inferred. A development package is never indistinguishable from a verified release."
+    },
+    "manifest": {
+      "$ref": "#/$defs/packagePath",
+      "description": "The plugin manifest, as JSON. A package does not carry YAML, so two hosts cannot parse it differently."
+    },
+    "extension": {
+      "$ref": "#/$defs/packagePath",
+      "description": "The extension descriptor. Required by a host evaluating the app-extension profile."
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/file"
+      },
+      "description": "Every regular file in the package except plugin-package.json and plugin-package.sigstore.json, sorted by path in ordinal byte order of the UTF-8 encoding."
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Descriptive extras, never read for a decision. A trust level stated here is ignored: trust comes from verification, not from the package's own claim."
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "release"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          }
+        },
+        "required": [
+          "files"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "packagePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^(?!(?:[cC][oO][nN]|[pP][rR][nN]|[aA][uU][xX]|[nN][uU][lL]|[cC][oO][mM][1-9]|[lL][pP][tT][1-9])(?:\\.[^/]*)?(?:/|$))[A-Za-z0-9._+-]*[A-Za-z0-9_+-](?:/(?!(?:[cC][oO][nN]|[pP][rR][nN]|[aA][uU][xX]|[nN][uU][lL]|[cC][oO][mM][1-9]|[lL][pP][tT][1-9])(?:\\.[^/]*)?(?:/|$))[A-Za-z0-9._+-]*[A-Za-z0-9_+-])*$",
+      "description": "Normalized relative path in a portable ASCII subset: segments of letters, digits and . _ + -, joined by single forward slashes. No leading or trailing slash, no segment ending in a dot (so no . or .. segment), no Windows device name. Restricting the alphabet is what makes case-collision and normalization checks identical in every host language."
+    },
+    "file": {
+      "type": "object",
+      "required": [
+        "path",
+        "size",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/packagePath"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "Lowercase hex, unprefixed, over the file's bytes."
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
