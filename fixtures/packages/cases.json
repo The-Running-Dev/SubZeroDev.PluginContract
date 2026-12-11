@@ -146,6 +146,23 @@
         "allowDevelopment": true
       },
       "expected": "descriptor-invalid"
+    },
+    {
+      "id": "P17-scoped-path-valid",
+      "package": "P17-scoped-path-valid",
+      "policy": {
+        "allowDevelopment": true
+      },
+      "expected": "verified",
+      "contentDigest": "516f7ceb9687b88122560863a0d2210dfe6abf3cf4f4add23d85142cf03422fe"
+    },
+    {
+      "id": "P18-scoped-path-under-1-0",
+      "package": "P18-scoped-path-under-1-0",
+      "policy": {
+        "allowDevelopment": true
+      },
+      "expected": "schema-invalid"
     }
   ]
 }
