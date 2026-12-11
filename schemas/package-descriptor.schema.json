@@ -81,6 +81,7 @@
       }
     },
     {
+      "$comment": "Every path-valued member is listed here. A new one added to the descriptor must be added here too, or a 1.0.x descriptor could carry @ in it.",
       "if": {
         "properties": {
           "schemaVersion": {

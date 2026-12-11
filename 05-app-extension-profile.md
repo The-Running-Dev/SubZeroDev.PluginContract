@@ -103,7 +103,8 @@ A plugin is identified by `pluginId`, `pluginVersion`, and its verified content 
 - `pluginContractProfile` is the version of this profile. A host supports a plugin's profile when
   the majors are equal and the plugin's minor is no higher than the host's. Patch is ignored.
   Profile 1.1 changed only the package descriptor, whose own `schemaVersion` carries the change, so
-  a plugin may keep declaring 1.0.0 here.
+  a plugin may keep declaring 1.0.0 here. A 1.0 host refuses a package that needs 1.1 when it
+  verifies the package, with `schema-invalid`, before it compares profiles.
 
 ### Contributions
 
@@ -275,9 +276,11 @@ descriptor lists every file with its size and SHA-256, and the signature covers 
 - `@` arrived in descriptor schema 1.1.0, so a package can carry a scoped npm dependency at
   `node_modules/@scope/name` (see `adr/ADR-006`). A descriptor that lists a path containing `@`
   declares `schemaVersion` 1.1.0 or later, and the schema refuses one that declares 1.0.x, so a 1.0
-  host and a 1.1 host give the same answer for every 1.0 descriptor. A host passes a package file to
-  a process as a resolved absolute path, never as the bare relative path: some tools read an
-  argument that starts with `@` as a response file.
+  host and a 1.1 host give the same answer for every 1.0 descriptor. Some tools read an argument
+  that starts with `@` as a response file. The paths a host passes itself, `--config` and `--input`,
+  are absolute (see `04-plugin-contract.md`), so they never start with `@`. An `entrypoint` element
+  is passed as declared, so a plugin that writes one starting with `@` gets its runtime's reading of
+  it.
 - The manifest is JSON in a package. YAML is an authoring format; two YAML parsers can disagree, and
   the verified bytes must be the ones the host reads.
 - The **content digest** is the SHA-256 of the descriptor's canonical JSON. Identity is ID, version,

@@ -36,18 +36,23 @@ refuses `@` in a descriptor that declares 1.0.x, so a 1.0.x descriptor gets the 
 
 - A Node.js plugin ships its installed `node_modules` as it is, scoped packages included, with no
   alias and no bundler.
-- **A 1.0 host refuses a package that uses `@`,** with `schema-invalid`. A minor that a host does
-  not know is refused, as ADR-005 intends.
+- **A 1.0 host refuses a package that uses `@`,** with `schema-invalid` when it verifies the
+  package, not `host-mismatch` when it compares profiles. ADR-005 meant a host to refuse what a
+  minor it does not know adds, and it still does, but the descriptor's `schemaVersion` carries the
+  signal, not `pluginContractProfile`. A 1.0 host accepts a 1.1.0 descriptor with no `@`, since its
+  pattern admits any 1.x, and the two schemas agree on such a descriptor.
 - **`@` at the start of an argument means something to some tools.** `dotnet`, `javac`, `gcc` and
-  others read `@file` as a response file. A package path is relative to the package root, and a host
-  resolves it to an absolute path before passing it to a process, so an argument never starts with
-  `@`. The profile now states that, because nothing else would.
+  others read `@file` as a response file. The paths a host passes itself, `--config` and `--input`,
+  are absolute, so they never start with `@`. An `entrypoint` element is passed as declared, and one
+  starting with `@` was already possible under 1.0; the profile now says so, and leaves it to the
+  plugin.
 - The extension descriptor and the manifest schemas are unchanged at 1.0.0. A plugin does not have
   to declare `pluginContractProfile` 1.1.0 to use `@` paths, because the descriptor's own version
   carries the change.
-- The shared corpora gain a schema-valid descriptor with a scoped path, three schema-invalid ones
-  (`@` under 1.0, a segment ending in a dot after `@`, and `#`, which is still refused), and two
-  packages: one that verifies with a scoped directory and one refused for declaring 1.0.0.
+- The shared corpora gain a schema-valid descriptor with a scoped path, four schema-invalid ones
+  (`@` under 1.0 in a file path and in `manifest`, a segment ending in a dot after `@`, and `#`,
+  which is still refused), and two packages: one that verifies with a scoped directory and one
+  refused for declaring 1.0.0.
 
 ## Alternatives considered
 
