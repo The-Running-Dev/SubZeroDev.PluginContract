@@ -25,3 +25,5 @@ node_modules/
 .DS_Store
 Thumbs.db
 *.log
+# Package fixtures ship node_modules as package content, not as installed tooling.
+!fixtures/packages/*/node_modules/

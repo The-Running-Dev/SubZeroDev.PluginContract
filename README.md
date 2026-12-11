@@ -56,6 +56,7 @@ wrong — see `adr/ADR-002`.
 | `ADR-003-contract-precedence`      | This contract outranks every plugin specification                |
 | `ADR-004-plugin-signing-and-trust` | Sigstore keyless signing; the manifest as a signed attestation   |
 | `ADR-005-app-extension-profile`    | An app-extension profile beside the baseline, not a new manifest |
+| `ADR-006-package-path-at-sign`     | `@` in package paths, for scoped npm dependencies                |
 
 ## Status
 

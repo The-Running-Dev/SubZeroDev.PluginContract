@@ -2,8 +2,8 @@
 
 | Field           | Value                                                                 |
 | --------------- | --------------------------------------------------------------------- |
-| Profile version | 1.0.0                                                                 |
-| Status          | Accepted — see `adr/ADR-005-app-extension-profile.md`                 |
+| Profile version | 1.1.0                                                                 |
+| Status          | Accepted — see `adr/ADR-005` and, for 1.1, `adr/ADR-006`              |
 | Applies to      | A plugin that extends a desktop or service application through a host |
 | Schemas         | `app-profile-manifest`, `extension-descriptor`, `package-descriptor`  |
 
@@ -102,6 +102,9 @@ A plugin is identified by `pluginId`, `pluginVersion`, and its verified content 
 - `hostApi` is a [version range](#version-ranges) over the host's own API version.
 - `pluginContractProfile` is the version of this profile. A host supports a plugin's profile when
   the majors are equal and the plugin's minor is no higher than the host's. Patch is ignored.
+  Profile 1.1 changed only the package descriptor, whose own `schemaVersion` carries the change, so
+  a plugin may keep declaring 1.0.0 here. A 1.0 host refuses a package that needs 1.1 when it
+  verifies the package, with `schema-invalid`, before it compares profiles.
 
 ### Contributions
 
@@ -269,7 +272,15 @@ descriptor lists every file with its size and SHA-256, and the signature covers 
   and unlisted is as much a failure as one that is listed and absent.
 - Paths are a portable ASCII subset with forward slashes — the schema's `packagePath` — so that a
   case-collision check and a containment check give the same answer in every language and on every
-  file system.
+  file system. A segment is letters, digits, and `. _ + - @`, and does not end in a dot.
+- `@` arrived in descriptor schema 1.1.0, so a package can carry a scoped npm dependency at
+  `node_modules/@scope/name` (see `adr/ADR-006`). A descriptor that lists a path containing `@`
+  declares `schemaVersion` 1.1.0 or later, and the schema refuses one that declares 1.0.x, so a 1.0
+  host and a 1.1 host give the same answer for every 1.0 descriptor. Some tools read an argument
+  that starts with `@` as a response file. The paths a host passes itself, `--config` and `--input`,
+  are absolute (see `04-plugin-contract.md`), so they never start with `@`. An `entrypoint` element
+  is passed as declared, so a plugin that writes one starting with `@` gets its runtime's reading of
+  it.
 - The manifest is JSON in a package. YAML is an authoring format; two YAML parsers can disagree, and
   the verified bytes must be the ones the host reads.
 - The **content digest** is the SHA-256 of the descriptor's canonical JSON. Identity is ID, version,

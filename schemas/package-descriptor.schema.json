@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.subzerodev.com/package-descriptor/1.0.0/package-descriptor.schema.json",
+  "$id": "https://schemas.subzerodev.com/package-descriptor/1.1.0/package-descriptor.schema.json",
   "title": "SubZeroDev Verified Package Descriptor",
   "description": "Normative schema for plugin-package.json, which binds a non-OCI plugin package's manifest, extension descriptor and every payload file by SHA-256. A release descriptor is signed as canonical JSON in plugin-package.sigstore.json beside it. Closed throughout except metadata, because this is the verification surface. See 05-app-extension-profile.md.",
   "type": "object",
@@ -15,7 +15,7 @@
     "schemaVersion": {
       "type": "string",
       "pattern": "^1\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
-      "description": "Descriptor schema version. Major 1 only."
+      "description": "Descriptor schema version. Major 1 only. A descriptor that lists a path containing @ declares 1.1.0 or later: 1.1 added @ to the path alphabet."
     },
     "pluginId": {
       "type": "string",
@@ -79,6 +79,41 @@
           "files"
         ]
       }
+    },
+    {
+      "$comment": "Every path-valued member is listed here. A new one added to the descriptor must be added here too, or a 1.0.x descriptor could carry @ in it.",
+      "if": {
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "pattern": "^1\\.0\\."
+          }
+        },
+        "required": [
+          "schemaVersion"
+        ]
+      },
+      "then": {
+        "properties": {
+          "manifest": {
+            "$ref": "#/$defs/withoutAtSign"
+          },
+          "extension": {
+            "$ref": "#/$defs/withoutAtSign"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "$ref": "#/$defs/withoutAtSign"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "$defs": {
@@ -86,8 +121,8 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 1024,
-      "pattern": "^(?!(?:[cC][oO][nN]|[pP][rR][nN]|[aA][uU][xX]|[nN][uU][lL]|[cC][oO][mM][1-9]|[lL][pP][tT][1-9])(?:\\.[^/]*)?(?:/|$))[A-Za-z0-9._+-]*[A-Za-z0-9_+-](?:/(?!(?:[cC][oO][nN]|[pP][rR][nN]|[aA][uU][xX]|[nN][uU][lL]|[cC][oO][mM][1-9]|[lL][pP][tT][1-9])(?:\\.[^/]*)?(?:/|$))[A-Za-z0-9._+-]*[A-Za-z0-9_+-])*$",
-      "description": "Normalized relative path in a portable ASCII subset: segments of letters, digits and . _ + -, joined by single forward slashes. No leading or trailing slash, no segment ending in a dot (so no . or .. segment), no Windows device name. Restricting the alphabet is what makes case-collision and normalization checks identical in every host language."
+      "pattern": "^(?!(?:[cC][oO][nN]|[pP][rR][nN]|[aA][uU][xX]|[nN][uU][lL]|[cC][oO][mM][1-9]|[lL][pP][tT][1-9])(?:\\.[^/]*)?(?:/|$))[A-Za-z0-9._+@-]*[A-Za-z0-9_+@-](?:/(?!(?:[cC][oO][nN]|[pP][rR][nN]|[aA][uU][xX]|[nN][uU][lL]|[cC][oO][mM][1-9]|[lL][pP][tT][1-9])(?:\\.[^/]*)?(?:/|$))[A-Za-z0-9._+@-]*[A-Za-z0-9_+@-])*$",
+      "description": "Normalized relative path in a portable ASCII subset: segments of letters, digits and . _ + - @, joined by single forward slashes. No leading or trailing slash, no segment ending in a dot (so no . or .. segment), no Windows device name. Restricting the alphabet is what makes case-collision and normalization checks identical in every host language. @ was added in 1.1 so a package can carry a scoped npm dependency at node_modules/@scope/name."
     },
     "file": {
       "type": "object",
@@ -111,6 +146,11 @@
         }
       },
       "additionalProperties": false
+    },
+    "withoutAtSign": {
+      "type": "string",
+      "pattern": "^[^@]*$",
+      "description": "The 1.0 alphabet is the 1.1 alphabet without @. A descriptor declaring 1.0.x is held to it, so hosts on either minor give the same answer for it."
     }
   }
 }
