@@ -153,6 +153,35 @@ function Test-ExcludedDocumentationPath {
     return $false
 }
 
+function Get-MarkdownFileWithoutExcludedSegment {
+    <#
+    .SYNOPSIS
+    Recurses a directory for *.md files, pruning excluded segments as it goes.
+
+    .DESCRIPTION
+    Walks one directory level at a time instead of Get-ChildItem -Recurse, so a
+    directory whose name matches ExcludedSegments is never descended into. On a
+    tree with a populated node_modules/, that is the difference between reading
+    every file it contains and reading none of them.
+    #>
+    param (
+        [Parameter(Mandatory)]
+        [string] $Directory,
+
+        [Parameter(Mandatory)]
+        [string[]] $ExcludedSegment
+    )
+
+    Get-ChildItem -LiteralPath $Directory -File -Filter '*.md'
+
+    foreach ($child in Get-ChildItem -LiteralPath $Directory -Directory) {
+        if ($ExcludedSegment -contains $child.Name) {
+            continue
+        }
+        Get-MarkdownFileWithoutExcludedSegment -Directory $child.FullName -ExcludedSegment $ExcludedSegment
+    }
+}
+
 function Get-DocumentationFile {
     param (
         [Parameter(Mandatory)]
@@ -174,7 +203,7 @@ function Get-DocumentationFile {
             Get-Item -LiteralPath $resolved
         }
         elseif (Test-Path -LiteralPath $resolved -PathType Container) {
-            Get-ChildItem -LiteralPath $resolved -Filter '*.md' -Recurse -File
+            Get-MarkdownFileWithoutExcludedSegment -Directory $resolved -ExcludedSegment $Settings.ExcludedSegments
         }
         else {
             throw [System.IO.FileNotFoundException]::new(
@@ -325,6 +354,33 @@ function Get-DocumentationAnchor {
 }
 
 $anchorCache = @{}
+
+function Test-DocumentationPathInsideRoot {
+    <#
+    .SYNOPSIS
+    True when a resolved path lies at or below the repository root. Compared by
+    path segment, not string prefix, so a sibling folder whose name starts with
+    the root's name is outside too.
+    #>
+    param (
+        [Parameter(Mandatory)]
+        [string] $FullPath,
+
+        [Parameter(Mandatory)]
+        [string] $Root
+    )
+
+    # GetRelativePath climbs with '..' segments when the path leaves the root,
+    # and returns the path itself, still rooted, when no relative form exists
+    # (another drive on Windows).
+    $fromRoot = [IO.Path]::GetRelativePath($Root, $FullPath)
+    if ([IO.Path]::IsPathRooted($fromRoot)) {
+        return $false
+    }
+
+    $first = $fromRoot.Split([char[]] @('\', '/'), 2)[0]
+    return $first -ne '..'
+}
 
 function Get-CachedDocumentationAnchor {
     param (
@@ -531,6 +587,19 @@ function Test-DocumentationLink {
 
             $decoded = [uri]::UnescapeDataString($filePart)
             $resolved = [IO.Path]::GetFullPath((Join-Path $directory $decoded))
+
+            # A target outside the repository resolves against whatever the
+            # checking machine has there, so it is refused even when it exists.
+            if (-not (Test-DocumentationPathInsideRoot -FullPath $resolved -Root $Root)) {
+                New-DocumentationFinding `
+                    -RelativePath $relativePath `
+                    -Line $lineNumber `
+                    -Column $target.Column `
+                    -Severity 'Error' `
+                    -Rule 'MarkdownLink' `
+                    -Message "Link target '$filePart' resolves outside the repository root."
+                continue
+            }
 
             if (-not (Test-Path -LiteralPath $resolved)) {
                 New-DocumentationFinding `
